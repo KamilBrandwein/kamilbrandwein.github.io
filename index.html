@@ -658,7 +658,13 @@ document.getElementById('backBtn').addEventListener('click',function(){
 });
 addEventListener('hashchange',route);
 route();
-addEventListener('load',function(){setTimeout(function(){window.scrollTo(0,0)},0)});
+/* start od gory po bezposrednim wejsciu (usuwa skok przegladarki do kotwicy), ale nigdy po tym jak uzytkownik zaczal przewijac */
+(function(){
+  var moved=false;
+  ['wheel','touchstart','touchmove','keydown','mousedown','pointerdown'].forEach(function(ev){addEventListener(ev,function(){moved=true},{passive:true,once:true})});
+  addEventListener('scroll',function(){if(window.scrollY>400)moved=true},{passive:true});
+  addEventListener('load',function(){setTimeout(function(){if(!moved&&window.scrollY<400)window.scrollTo(0,0)},0)});
+})();
 </script>
 </body>
 </html>
