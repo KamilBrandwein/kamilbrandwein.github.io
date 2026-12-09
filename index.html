@@ -422,6 +422,8 @@ function route(){
       if(!animate){void track.offsetWidth;track.style.transition=''}
     }
     function build(){
+      /* trzyma wysokosc karuzeli na czas przebudowy - bez tego pusty tor zwija strone i przegladarka cofa przewiniecie na gore */
+      var h0=c.offsetHeight;if(h0>0)c.style.minHeight=h0+'px';
       n=items.length;track.innerHTML='';busy=false;clearTimeout(timer);
       if(!n){prev.style.display=next.style.display='none';return}
       L=n===1?1:n*Math.ceil(5/n);mid=Math.floor(L/2);
@@ -431,6 +433,7 @@ function route(){
       }
       prev.style.display=next.style.display=(n<2)?'none':'';
       layout();
+      requestAnimationFrame(function(){requestAnimationFrame(function(){if(n&&!rebuildT)c.style.minHeight=''})});
     }
     function layout(){
       if(!n)return;
@@ -458,7 +461,7 @@ function route(){
     c._ensure=ensure;c._vis=!window.__vio;if(window.__vio)window.__vio.observe(c);
     c._add=function(el){
       items.push(el);
-      clearTimeout(rebuildT);rebuildT=setTimeout(function(){if(!busy)build();else rebuildT=setTimeout(build,DUR)},60);
+      clearTimeout(rebuildT);rebuildT=setTimeout(function(){rebuildT=null;if(!busy)build();else rebuildT=setTimeout(function(){rebuildT=null;build()},DUR)},60);
     };
     prev.addEventListener('click',function(){step(-1)});
     next.addEventListener('click',function(){step(1)});
