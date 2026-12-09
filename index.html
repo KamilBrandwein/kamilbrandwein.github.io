@@ -126,6 +126,12 @@ main:has(.panel:hover) .panel.has-img:not(:hover)::before{background:rgba(0,0,0,
 .has-poster>.ld{display:none}
 [data-src]>video{opacity:0;transition:opacity .6s ease}
 [data-src]>video.rdy{opacity:1}
+.carousel .slide{position:relative}
+.slide>.ld{position:absolute;inset:0;margin:auto;width:max-content;height:max-content;z-index:2;pointer-events:none}
+.bg-wait{background-color:#0b0b0b!important}
+.bg-wait>.ld{position:absolute;left:0;right:0;bottom:clamp(14px,2.5vw,30px);margin:0 auto;width:max-content;z-index:3}
+.ph-empty{background-color:#0b0b0b!important}
+.cp-hero{background:#0b0b0b url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27230%27 height=%2748%27 viewBox=%270 0 230 48%27%3E%3Cg%3E%3CanimateTransform attributeName=%27transform%27 type=%27rotate%27 from=%270 28 24%27 to=%27360 28 24%27 dur=%277s%27 repeatCount=%27indefinite%27/%3E%3Cg transform=%27translate(4 0)%27%3E%3Ccircle cx=%2724%27 cy=%2724%27 r=%2722%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%271.6%27 opacity=%27.55%27/%3E%3Cpath d=%27M24 24L24 4A20 20 0 0 1 41.3 14Z%27 transform=%27rotate(0 24 24)%27 fill=%27%23fff%27 opacity=%27.18%27%3E%3Canimate attributeName=%27opacity%27 values=%27.18%3B1%3B.18%27 dur=%271.2s%27 begin=%270.0s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M24 24L24 4A20 20 0 0 1 41.3 14Z%27 transform=%27rotate(60 24 24)%27 fill=%27%23fff%27 opacity=%27.18%27%3E%3Canimate attributeName=%27opacity%27 values=%27.18%3B1%3B.18%27 dur=%271.2s%27 begin=%270.2s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M24 24L24 4A20 20 0 0 1 41.3 14Z%27 transform=%27rotate(120 24 24)%27 fill=%27%23fff%27 opacity=%27.18%27%3E%3Canimate attributeName=%27opacity%27 values=%27.18%3B1%3B.18%27 dur=%271.2s%27 begin=%270.4s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M24 24L24 4A20 20 0 0 1 41.3 14Z%27 transform=%27rotate(180 24 24)%27 fill=%27%23fff%27 opacity=%27.18%27%3E%3Canimate attributeName=%27opacity%27 values=%27.18%3B1%3B.18%27 dur=%271.2s%27 begin=%270.6s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M24 24L24 4A20 20 0 0 1 41.3 14Z%27 transform=%27rotate(240 24 24)%27 fill=%27%23fff%27 opacity=%27.18%27%3E%3Canimate attributeName=%27opacity%27 values=%27.18%3B1%3B.18%27 dur=%271.2s%27 begin=%270.8s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3Cpath d=%27M24 24L24 4A20 20 0 0 1 41.3 14Z%27 transform=%27rotate(300 24 24)%27 fill=%27%23fff%27 opacity=%27.18%27%3E%3Canimate attributeName=%27opacity%27 values=%27.18%3B1%3B.18%27 dur=%271.2s%27 begin=%271.0s%27 repeatCount=%27indefinite%27/%3E%3C/path%3E%3C/g%3E%3C/g%3E%3Ctext x=%2764%27 y=%2729%27 fill=%27%23fff%27 font-family=%22Helvetica Neue,Helvetica,Arial,sans-serif%22 font-weight=%27600%27 font-size=%2714%27 letter-spacing=%273.1%27%3E%C5%81ADOWANIE%3C/text%3E%3C/svg%3E") center no-repeat}
 .vcap{margin:0;padding:clamp(14px,2vw,28px) 16px 0;text-align:center;color:#fff;font-weight:600;font-size:clamp(11px,1.15vw,16px);letter-spacing:.14em;text-transform:uppercase}
 .vsingle{position:relative;margin:0 auto;width:71.4%;aspect-ratio:16/9;background:var(--panel);color:#000;font-weight:700;font-size:clamp(12px,1.6vw,26px);text-align:center;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:16px}
 .vsingle video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#000}
@@ -171,12 +177,12 @@ main:has(.panel:hover) .panel.has-img:not(:hover)::before{background:rgba(0,0,0,
     <h1>Pilotaż drona</h1>
   </div>
   <!-- Docelowo w .showreel: <video src="videos/dron-showreel.mp4" controls preload="metadata" poster="images/dron-showreel.jpg"></video> -->
-  <div class="showreel" data-mode="reel" data-src="videos/dron-showreel.mp4" data-poster="images/dron-showreel.jpg">(Miejsce na showreel)</div>
+  <div class="showreel" data-mode="reel" data-src="videos/dron-showreel.mp4">(Miejsce na showreel)</div>
   <div class="films">
     <!-- Docelowo w .film: <video src="videos/dron-1.mp4" controls preload="metadata" poster="images/dron-1.jpg"></video> -->
-    <div class="film" data-mode="loop" data-src="videos/dron-1.mp4" data-poster="images/dron-1.jpg">(Miejsce na film)</div>
-    <div class="film" data-mode="loop" data-src="videos/dron-2.mp4" data-poster="images/dron-2.jpg">(Miejsce na film)</div>
-    <div class="film" data-mode="loop" data-src="videos/dron-3.mp4" data-poster="images/dron-3.jpg">(Miejsce na film)</div>
+    <div class="film" data-mode="loop" data-src="videos/dron-1.mp4">(Miejsce na film)</div>
+    <div class="film" data-mode="loop" data-src="videos/dron-2.mp4">(Miejsce na film)</div>
+    <div class="film" data-mode="loop" data-src="videos/dron-3.mp4">(Miejsce na film)</div>
   </div>
 </section>
 
@@ -344,14 +350,27 @@ function route(){
 (function(){
   var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   var LD='<span class="ld" role="status"><svg class="ap" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="M24 24L24 4A20 20 0 0 1 41.3 14Z" transform="rotate(0 24 24)"/><path d="M24 24L24 4A20 20 0 0 1 41.3 14Z" transform="rotate(60 24 24)"/><path d="M24 24L24 4A20 20 0 0 1 41.3 14Z" transform="rotate(120 24 24)"/><path d="M24 24L24 4A20 20 0 0 1 41.3 14Z" transform="rotate(180 24 24)"/><path d="M24 24L24 4A20 20 0 0 1 41.3 14Z" transform="rotate(240 24 24)"/><path d="M24 24L24 4A20 20 0 0 1 41.3 14Z" transform="rotate(300 24 24)"/></svg><b>Ładowanie</b></span>';
-  /* puste miejsca na zdjecia/filmy: animacja ladowania zamiast tekstu zastepczego (po 12 s wraca opis) */
+  window.mkLd=function(){var t=document.createElement('template');t.innerHTML=LD;return t.content.firstChild};
+  window.settleEl=function(e){var l=e.querySelector(':scope>.ld');if(l){l.remove();e.classList.add('ph-empty')}};
+  window.settleLd=function(root){[].forEach.call(root.querySelectorAll('.ph'),window.settleEl)};
+  ['load','loadeddata','error'].forEach(function(ev){document.addEventListener(ev,function(e){var t=e.target;if(!t||!t.tagName||(t.tagName!=='IMG'&&t.tagName!=='VIDEO'))return;var pr=t.parentNode;if(!pr||!pr.classList||!pr.classList.contains('slide'))return;var l=pr.querySelector(':scope>.ld');if(l)l.remove()},true)});
+  /* kafelki i pasy ze zdjeciem w tle: animacja ladowania do czasu wczytania */
+  [].slice.call(document.querySelectorAll('.panel.has-img,.band')).forEach(function(el){
+    var m=/url\(["']?([^"')]+)["']?\)/.exec(el.getAttribute('style')||'');if(!m)return;
+    var im=new Image();im.src=m[1];if(im.complete&&im.naturalWidth)return;
+    el.classList.add('bg-wait');el.insertAdjacentHTML('beforeend',LD);
+    function ok(){el.classList.remove('bg-wait');var l=el.querySelector(':scope>.ld');if(l)l.remove()}
+    im.onload=ok;im.onerror=ok;
+  });
+  /* puste miejsca na zdjecia/filmy: animacja ladowania zamiast tekstu zastepczego (po 25 s znika, zostaje ciemne pole) */
   [].slice.call(document.querySelectorAll('.ph')).forEach(function(el){el.setAttribute('data-ph',el.textContent);el.innerHTML=LD});
-  setTimeout(function(){[].slice.call(document.querySelectorAll('.ph[data-ph]')).forEach(function(el){if(el.querySelector('.ld'))el.textContent=el.getAttribute('data-ph')})},12000);
+  setTimeout(function(){window.settleLd(document.body)},25000);
   var io=('IntersectionObserver' in window)?new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;if(e.isIntersecting){var p=v.play();if(p&&p.catch)p.catch(function(){})}else{v.pause()}})},{threshold:.4}):null;
   document.querySelectorAll('[data-src]').forEach(function(box){
     var hero=box.classList.contains('hero');
     box.textContent='';box.classList.add('loading');box.insertAdjacentHTML('beforeend',LD);
-    if(box.dataset.poster){var pi=new Image();pi.onload=function(){if(!box.classList.contains('loading'))return;box.style.backgroundImage='url("'+box.dataset.poster+'")';box.style.backgroundSize='cover';box.style.backgroundPosition='center';box.classList.add('has-poster')};pi.src=box.dataset.poster}
+    var pc=[];if(box.dataset.poster)pc.push(box.dataset.poster);pc.push(box.dataset.src.replace(/\.[^./]+$/,'.jpg'));
+    (function tryP(k){if(k>=pc.length)return;var pi=new Image();pi.onload=function(){if(!box.classList.contains('loading'))return;box.style.backgroundImage='url("'+pc[k]+'")';box.style.backgroundSize='cover';box.style.backgroundPosition='center';box.classList.add('has-poster')};pi.onerror=function(){tryP(k+1)};pi.src=pc[k]})(0);
     var v=document.createElement('video');
     v.setAttribute('playsinline','');v.preload=hero?'auto':'metadata';
     var loop=box.dataset.mode==='loop';
@@ -390,6 +409,7 @@ function route(){
       for(var k=Math.max(0,mid-3);k<=Math.min(sl.length-1,mid+3);k++){
         var im=sl[k].querySelector('img,video');
         if(im&&!im.getAttribute('src')&&im.dataset.url)im.src=(im.tagName==='VIDEO')?im.dataset.url+'#t=0.001':im.dataset.url;
+        if(im&&im.tagName==='VIDEO'&&im.dataset.poster&&!im._pq){im._pq=1;(function(v){var pi=new Image();pi.onload=function(){v.poster=v.dataset.poster;var pr=v.parentNode,l=pr&&pr.querySelector(':scope>.ld');if(l)l.remove()};pi.src=v.dataset.poster})(im)}
       }
     }
     function place(idx,animate){
@@ -478,7 +498,7 @@ function route(){
   function slideEl(url){
     var d=document.createElement('div');d.className='slide';
     var im=document.createElement('img');im.dataset.url=url;im.alt='';im.decoding='async';
-    d.appendChild(im);return d;
+    d.appendChild(im);d.appendChild(window.mkLd());return d;
   }
   window.loadCar=function(sec){
     if(!sec||!sec.classList.contains('car')||loaded[sec.id])return;
@@ -489,9 +509,10 @@ function route(){
     findFile(BASE,'glowne').then(function(r){
       if(!r)return;
       var old=sec.querySelector('.cp-hero');
-      var im=document.createElement('img');im.className='cp-hero';im.src=r.url;im.alt='';
+      var im=document.createElement('img');im.className='cp-hero';im.alt='';
       if(sec.dataset.heroPos)im.style.objectPosition=sec.dataset.heroPos;
-      old.replaceWith(im);
+      im.onload=function(){if(old.parentNode)old.replaceWith(im)};
+      im.src=r.url;
     });
     function put(key,url){
       var c=rows[key];
@@ -501,7 +522,7 @@ function route(){
     function scan(key){
       var n=1,miss=0,hint=null;
       (function step(){
-        if(miss>=3||n>60){done();return}
+        if(miss>=3||n>60){if(!count[key])window.settleLd(rows[key]);done();return}
         findFile(BASE,prefix[key]+n,hint).then(function(r){
           if(r){miss=0;hint=r.ext;put(key,r.url)}else{miss++}
           n++;step();
@@ -526,9 +547,11 @@ function route(){
     var BASE='images/produkt/';
     function fill(box,name){
       findFile(BASE,name).then(function(r){
-        if(!r)return;
-        var im=document.createElement('img');im.alt='';im.decoding='async';im.loading='lazy';im.src=r.url;
-        box.textContent='';box.classList.remove('ph');box.appendChild(im);
+        if(!r){window.settleEl(box);return}
+        var im=new Image();im.alt='';im.decoding='async';
+        im.onload=function(){box.textContent='';box.classList.remove('ph','ph-empty');box.appendChild(im)};
+        im.onerror=function(){window.settleEl(box)};
+        im.src=r.url;
       });
     }
     fill(sec.querySelector('.prod-h'),'glowne');
@@ -543,7 +566,7 @@ function route(){
     function scan(key){
       var n=1,miss=0,hint=null;
       (function step(){
-        if(miss>=3||n>60)return;
+        if(miss>=3||n>60){if(!replaced[key])window.settleLd(rows[key]);return}
         findFile(BASE,prefix[key]+n,hint).then(function(r){
           if(r){miss=0;hint=r.ext;var c=rows[key];if(!replaced[key]){c._clear();replaced[key]=true}c._add(slideEl(r.url))}else{miss++}
           n++;step();
@@ -584,7 +607,8 @@ function route(){
   function videoSlide(url){
     var d=document.createElement('div');d.className='slide';
     var v=document.createElement('video');v.dataset.url=url;v.preload='metadata';v.setAttribute('playsinline','');
-    d.appendChild(v);return d;
+    v.dataset.poster=url.replace(/\.[^./]+$/,'.jpg');
+    d.appendChild(v);d.appendChild(window.mkLd());return d;
   }
   window.loadReel=function(sec){
     if(!sec||!sec.classList.contains('reel')||reelLoaded[sec.id])return;
@@ -602,7 +626,7 @@ function route(){
         });
       }
       (function step(){
-        if(miss>=3||n>40){c._got=got;finish();return}
+        if(miss>=3||n>40){c._got=got;if(!got)window.settleLd(c);finish();return}
         findVideo(base,String(n),hint).then(function(r){
           if(r){miss=0;hint=r.ext;if(!got)c._clear();got++;total++;c._add(videoSlide(r.url))}else{miss++}
           n++;step();
