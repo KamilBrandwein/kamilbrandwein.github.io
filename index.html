@@ -24,16 +24,16 @@ header a{display:inline-block}
 .back-btn svg{width:62%;height:62%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 header{border-bottom:1px solid rgba(255,255,255,.12)}
 .nav{position:absolute;right:clamp(10px,2vw,28px);top:50%;transform:translateY(-50%);display:flex;gap:clamp(2px,.6vw,8px)}
-.nav a{display:flex;align-items:center;justify-content:center;width:clamp(34px,3vw,44px);height:clamp(34px,3vw,44px);border-radius:50%;color:rgba(255,255,255,.65);transition:background .2s ease,color .2s ease}
-.nav a:hover,.nav a:focus-visible{color:#fff;background:rgba(255,255,255,.14)}
+.nav a,.nav button{display:flex;align-items:center;justify-content:center;width:clamp(34px,3vw,44px);height:clamp(34px,3vw,44px);border-radius:50%;color:rgba(255,255,255,.65);transition:background .2s ease,color .2s ease;padding:0;border:0;background:transparent;cursor:pointer;font:inherit}
+.nav a:hover,.nav a:focus-visible,.nav button:hover,.nav button:focus-visible{color:#fff;background:rgba(255,255,255,.14)}
 .nav svg{width:62%;height:62%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 body[data-section="home"] .nav-home,body[data-section="dron"] .nav-dron,body[data-section="video"] .nav-video,body[data-section="foto"] .nav-foto{color:#fff;background:rgba(255,255,255,.22)}
 body[data-view="home"] .back-btn{display:none}
 @media (max-width:600px){
 :root{--ib:clamp(22px,8.7vw,36px)}
-header{text-align:left;font-size:clamp(10px,4.1vw,18px);padding:clamp(10px,3.6vw,14px) calc(4*var(--ib) + 5vw) clamp(10px,3.6vw,14px) calc(var(--ib) + 5vw)}
+header{text-align:left;font-size:clamp(10px,4.1vw,18px);padding:clamp(10px,3.6vw,14px) calc(5*var(--ib) + 5vw) clamp(10px,3.6vw,14px) calc(var(--ib) + 5vw)}
 body[data-view="home"] header{padding-left:clamp(10px,4vw,18px)}
-.back-btn,.nav a{width:var(--ib);height:var(--ib)}
+.back-btn,.nav a,.nav button{width:var(--ib);height:var(--ib)}
 .back-btn{left:clamp(5px,2vw,10px)}
 .nav{right:clamp(5px,2vw,10px);gap:clamp(0px,.8vw,4px)}
 }
@@ -107,6 +107,13 @@ body[data-view="dron"] #dron,body[data-view="video"] #video,body[data-view="foto
 @media (prefers-reduced-motion:reduce){.carousel .track,.carousel .slide{transition:none}}
 .cp-hero.ph{display:flex;align-items:center;justify-content:center;background:var(--panel);color:#000;font-weight:700;font-size:clamp(12px,1.6vw,26px);text-align:center}
 .cp-end{height:clamp(32px,7.3vw,105px)}
+.contact{background:var(--bar);color:#fff;text-align:center;padding:clamp(40px,6vw,88px) clamp(16px,4vw,48px) calc(clamp(40px,6vw,88px) + env(safe-area-inset-bottom,0px));border-top:1px solid rgba(255,255,255,.12)}
+.contact h2{margin:0 0 clamp(14px,2vw,26px);font-size:clamp(14px,1.8vw,24px);font-weight:700;letter-spacing:.14em;color:var(--cream)}
+.contact p{margin:0;font-size:clamp(12px,1.3vw,18px);line-height:2;font-weight:400}
+.contact a{color:rgba(255,255,255,.85);border-bottom:1px solid transparent;transition:color .2s ease,border-color .2s ease}
+.contact .legal{margin-top:clamp(22px,3vw,40px);font-size:clamp(9px,.85vw,12px);line-height:1.7;color:rgba(255,255,255,.5);letter-spacing:.08em}
+.contact .mail{text-transform:none;letter-spacing:.06em}
+@media (hover:hover) and (pointer:fine){.contact a:hover{color:#fff;border-bottom-color:rgba(255,255,255,.6)}}
 @media (hover:hover) and (pointer:fine){
 .panel:hover{transform:scale(1.03);z-index:2;box-shadow:0 0 0 1px rgba(255,255,255,.2),0 18px 40px rgba(0,0,0,.6)}
 main:has(.panel:hover) .panel.has-img:not(:hover)::before{background:rgba(0,0,0,.5)}
@@ -160,6 +167,7 @@ main:has(.panel:hover) .panel.has-img:not(:hover)::before{background:rgba(0,0,0,
     <a class="nav-dron" href="#dron" aria-label="Dron" title="Dron"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="5" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M7 7l3 3M17 7l-3 3M7 17l3-3M17 17l-3-3"/><rect x="9.5" y="9.5" width="5" height="5" rx="1.2"/></svg></a>
     <a class="nav-video" href="#video" aria-label="Video i montaż" title="Video i montaż"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9.5h4M3 14.5h4M17 9.5h4M17 14.5h4"/></svg></a>
     <a class="nav-foto" href="#foto" aria-label="Foto" title="Foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2.5h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.6"/></svg></a>
+    <button type="button" class="nav-kontakt" id="navKontakt" aria-label="Kontakt" title="Kontakt"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6.5L20.5 7"/></svg></button>
   </nav></header>
 
 <div id="home">
@@ -327,6 +335,12 @@ main:has(.panel:hover) .panel.has-img:not(:hover)::before{background:rgba(0,0,0,
   <div class="cp-end"></div>
 </section>
 
+<footer class="contact" id="kontakt">
+  <h2>Kontakt</h2>
+  <p>Kamil Brandwein<br><a href="tel:+48669536578">669 536 578</a><br><a class="mail" href="mailto:Kamilbrandwein55@gmail.com">Kamilbrandwein55@gmail.com</a></p>
+  <p class="legal">Wszystkie zamieszczone tu materiały zostały w całości stworzone lub zmontowane przeze mnie.</p>
+</footer>
+
 <script>
 var viewStack=[];
 function route(){
@@ -479,7 +493,7 @@ function route(){
 
   /* Foldery images/<auto>/ : glowne.jpg = zdjęcie główne; 1.jpg, 2.jpg... = poziome; p1.jpg, p2.jpg... = pionowe.
      Strona sprawdza tylko, czy pliki istnieją, a same zdjęcia wczytuje dopiero blisko środka galerii. */
-  var EXT=['jpg','jpeg','png','webp'],loaded={};
+  var EXT=['webp','jpg','jpeg','png'],loaded={};
   function imgProbe(url){
     return new Promise(function(res){var im=new Image();im.onload=function(){res(true)};im.onerror=function(){res(false)};im.src=url});
   }
@@ -508,7 +522,7 @@ function route(){
     return Promise.all(all).then(function(){
       var last=0;for(var i=1;i<=max;i++)if(list[i])last=i;
       var more=[];
-      for(var m=1;m<=Math.min(max,last+3);m++)(function(m){
+      for(var m=1;m<=(last?Math.min(max,last+3):max);m++)(function(m){
         if(list[m])return;
         more.push(new Promise(function(res){
           var k=0;(function nx(){
@@ -660,6 +674,10 @@ document.getElementById('backBtn').addEventListener('click',function(){
   route();
 });
 addEventListener('hashchange',route);
+document.getElementById('navKontakt').addEventListener('click',function(){
+  var f=document.getElementById('kontakt'),reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  f.scrollIntoView({behavior:reduce?'auto':'smooth',block:'end'});
+});
 route();
 /* start od gory po bezposrednim wejsciu (usuwa skok przegladarki do kotwicy), ale nigdy po tym jak uzytkownik zaczal przewijac */
 (function(){
