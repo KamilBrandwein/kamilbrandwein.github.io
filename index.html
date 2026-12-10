@@ -81,6 +81,8 @@ main{padding:0;display:grid;gap:0;overflow-x:clip}
 #foto{overflow-x:clip}
 .band{transition:transform .25s ease,box-shadow .25s ease}
 @media (prefers-reduced-motion:reduce){.band{transition:none}.band:hover,.band:focus-visible{transform:none}}
+.band .gal{display:none;position:absolute;left:50%;bottom:clamp(10px,3vw,16px);transform:translateX(-50%);z-index:2;color:rgba(255,255,255,.92);font-size:10px;font-weight:600;letter-spacing:.22em;line-height:1;white-space:nowrap;text-shadow:0 1px 6px rgba(0,0,0,.7);pointer-events:none}
+@media (hover:none),(max-width:700px){.band .gal{display:inline-block}}
 .band:focus-visible{outline:3px solid #fff;outline-offset:-6px}
 
 body[data-view="dron"] #home,body[data-view="video"] #home,body[data-view="foto"] #home,body[data-view="montaz"] #home{display:none}
@@ -221,9 +223,9 @@ main:has(.panel:hover) .panel.has-img:not(:hover)::before{background:rgba(0,0,0,
     <h1>Fotografia motoryzacyjna</h1>
   </div>
   <!-- Docelowo: <a class="band" href="foto-1.html" style="background-image:url(images/foto-1.jpg)"> -->
-  <a class="band" href="#foto-1" aria-label="Sesja 1" style="background-image:url(assets/foto-pas-1-bmw.jpg);background-position:50% 52%"></a>
-  <a class="band" href="#foto-2" aria-label="Sesja 2" style="background-image:url(assets/foto-pas-2-audi.jpg);background-position:50% 52%"></a>
-  <a class="band" href="#foto-coupe" aria-label="Honda Civic" style="background-image:url(assets/foto-pas-3-civic.jpg);background-position:50% 80%"></a>
+  <a class="band" href="#foto-1" aria-label="Sesja 1" style="background-image:url(assets/foto-pas-1-bmw.jpg);background-position:50% 52%"><span class="gal">Galeria</span></a>
+  <a class="band" href="#foto-2" aria-label="Sesja 2" style="background-image:url(assets/foto-pas-2-audi.jpg);background-position:50% 52%"><span class="gal">Galeria</span></a>
+  <a class="band" href="#foto-coupe" aria-label="Honda Civic" style="background-image:url(assets/foto-pas-3-civic.jpg);background-position:50% 80%"><span class="gal">Galeria</span></a>
   <div class="prod" id="produkt">
     <div class="intro"><h1>Fotografia produktowa</h1></div>
     <!-- Zdjecia: images/produkt/glowne.jpg (poziome 3:2), images/produkt/1.jpg, 2.jpg, 3.jpg (pionowe 2:3) -->
@@ -380,6 +382,14 @@ function route(){
   [].slice.call(document.querySelectorAll('.ph')).forEach(function(el){el.setAttribute('data-ph',el.textContent);el.innerHTML=LD});
   setTimeout(function(){window.settleLd(document.body)},25000);
   var io=('IntersectionObserver' in window)?new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;if(e.isIntersecting){var p=v.play();if(p&&p.catch)p.catch(function(){})}else{v.pause()}})},{threshold:.4}):null;
+  /* filmy z podstron: nie blokuja startu; hero najpierw, reszta po kolei w tle, a film widocznej podstrony od razu */
+  var VQ=[],drained=false;
+  function nextQ(){while(VQ.length&&VQ[0]._go)VQ.shift();return VQ[0]}
+  function drain(){if(drained)return;drained=true;(function step(){var b=nextQ();if(!b)return;var vv=b.querySelector('video');b._start();var done=false;function nx(){if(done)return;done=true;setTimeout(step,150)}
+      if(vv){vv.addEventListener('loadedmetadata',nx,{once:true});vv.addEventListener('error',nx,{once:true})}setTimeout(nx,2500)})()}
+  function prio(){VQ.forEach(function(b){if(!b._go&&b.offsetParent!==null)b._start()})}
+  addEventListener('hashchange',function(){setTimeout(prio,0)});
+  window.__vprio=prio;
   document.querySelectorAll('[data-src]').forEach(function(box){
     var hero=box.classList.contains('hero');
     box.textContent='';box.classList.add('loading');box.insertAdjacentHTML('beforeend',LD);
@@ -400,10 +410,13 @@ function route(){
       if(mob){mob=false;v.src=box.dataset.src+'#t=0.001';return}
       var c=v.error.code;console.warn('Film nie zostal wczytany:',box.dataset.src,'kod bledu',c);v.remove();box.classList.remove('loading','has-poster');box.style.backgroundImage='';box.textContent='(Nie można wczytać pliku '+box.dataset.src+' – kod błędu '+c+')';
     });
-    v.src=src+'#t=0.001';
+    function go(){if(box._go)return;box._go=1;v.src=src+'#t=0.001'}
     box.appendChild(v);
+    if(hero){go();v.addEventListener('loadeddata',function(){setTimeout(drain,300)});v.addEventListener('error',function(){setTimeout(drain,300)});setTimeout(drain,6000)}
+    else{box._go=0;box._start=go;VQ.push(box)}
     if(loop&&io&&!reduce)io.observe(v);
   });
+  setTimeout(prio,0);
 })();
 (function(){
   var carousels=[].slice.call(document.querySelectorAll('.carousel'));
