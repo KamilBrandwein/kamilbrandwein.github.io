@@ -145,6 +145,29 @@ main:has(.panel:hover) .panel.has-img:not(:hover)::before{background:rgba(0,0,0,
 .vsingle{position:relative;margin:0 auto;width:71.4%;aspect-ratio:16/9;background:var(--panel);color:#000;font-weight:700;font-size:clamp(12px,1.6vw,26px);text-align:center;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:16px}
 .vsingle video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#000}
 @media (max-width:700px){.vsingle{width:82%}}
+/* color grading: porownanie przed / po */
+.grade{position:relative;margin:0 auto;width:71.4%;aspect-ratio:16/9;background:#0b0b0b;overflow:hidden;color:#fff}
+@media (max-width:700px){.grade{width:82%}}
+.gtrack{display:flex;height:100%;transition:transform .45s ease}
+.gslide{--p:50%;position:relative;flex:0 0 100%;height:100%;overflow:hidden;background:#0b0b0b;visibility:hidden;transition:visibility 0s .45s}
+.gslide.cur{visibility:visible;transition-delay:0s}
+.gslide>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#000}
+.gslide>video.ga{clip-path:inset(0 0 0 var(--p))}
+.gl{position:absolute;top:clamp(8px,1.6vw,18px);z-index:2;font-size:clamp(9px,1vw,13px);font-weight:700;letter-spacing:.22em;text-shadow:0 1px 6px rgba(0,0,0,.8);pointer-events:none;transition:opacity .3s ease}
+.gl-l{left:clamp(10px,2vw,22px)}.gl-r{right:clamp(10px,2vw,22px)}
+.gh{position:absolute;top:0;bottom:0;left:var(--p);width:44px;margin-left:-22px;z-index:3;cursor:ew-resize;touch-action:none;outline:none;transition:opacity .3s ease}
+.gh::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 8px rgba(0,0,0,.6)}
+.gk{position:absolute;top:50%;left:50%;width:clamp(34px,3.6vw,46px);height:clamp(34px,3.6vw,46px);margin:calc(clamp(34px,3.6vw,46px)/-2) 0 0 calc(clamp(34px,3.6vw,46px)/-2);border-radius:50%;border:1px solid rgba(255,255,255,.85);background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center}
+.gk svg{width:70%;height:70%;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.gh:focus-visible .gk{background:rgba(255,255,255,.25)}
+.gslide:not(.ready) .gh,.gslide:not(.ready) .gl{opacity:0;pointer-events:none}
+.gslide>.ld{position:absolute;left:0;right:0;bottom:clamp(14px,3vw,30px);margin:0 auto;width:max-content;z-index:3;pointer-events:none}
+.gslide.empty{background:var(--panel);color:#000;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px clamp(52px,9vw,84px)}
+.gslide.empty>*{display:none!important}
+.gslide.empty>.gm{display:block!important;font-weight:700;font-size:clamp(12px,1.6vw,26px)}
+.gm{display:none}
+.grade .arrow{z-index:5}
+@media (prefers-reduced-motion:reduce){.gtrack{transition:none}}
 .st{background:#000}
 .st .carousel.landscape{--w:58%;--gap:4%}
 .st .carousel.landscape .slide{aspect-ratio:5/4}
@@ -215,6 +238,13 @@ main:has(.panel:hover) .panel.has-img:not(:hover)::before{background:rgba(0,0,0,
   <div class="cp-gap"></div>
   <div class="vsingle" data-mode="reel" data-src="videos/montaz-2/1.mp4">(Film poziomy)</div>
   <p class="vcap">Przykładowy montaż reportażu telewizyjnego</p>
+  <div class="cp-gap"></div>
+  <div class="grade" id="grade" aria-label="Color grading">
+    <div class="gtrack"></div>
+    <button type="button" class="arrow prev" aria-label="Poprzedni film"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button type="button" class="arrow next" aria-label="Następny film"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+  <p class="vcap">Color grading</p>
   <div class="cp-end"></div>
 </section>
 
@@ -698,6 +728,112 @@ route();
   ['wheel','touchstart','touchmove','keydown','mousedown','pointerdown'].forEach(function(ev){addEventListener(ev,function(){moved=true},{passive:true,once:true})});
   addEventListener('scroll',function(){if(window.scrollY>400)moved=true},{passive:true});
   addEventListener('load',function(){setTimeout(function(){if(!moved&&window.scrollY<400)window.scrollTo(0,0)},0)});
+})();
+</script>
+<script>
+/* color grading: dwa filmy (przed / po), bez dzwieku. Do ruszenia suwakiem widac pierwsza klatke; ruch suwaka uruchamia oba filmy razem */
+(function(){
+  var root=document.getElementById('grade');if(!root)return;
+  var DIRS=['videos/grading-1','videos/grading-2','videos/grading-3'];
+  var track=root.querySelector('.gtrack'),prev=root.querySelector('.prev'),next=root.querySelector('.next');
+  var cur=0,S=[];
+  function clamp(x,a,b){return Math.max(a,Math.min(b,x))}
+  function build(dir,i){
+    var el=document.createElement('div');el.className='gslide';
+    el.innerHTML='<video class="gb" muted playsinline preload="none" aria-label="Przed korektą koloru"></video><video class="ga" muted playsinline preload="none" aria-label="Po korekcie koloru"></video>'+
+      '<span class="gl gl-l">PRZED</span><span class="gl gl-r">PO</span>'+
+      '<div class="gh" role="slider" tabindex="0" aria-label="Suwak przed i po" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span class="gk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></span></div>'+
+      '<span class="gm">(Miejsce na film – color grading '+(i+1)+')</span>';
+    track.appendChild(el);
+    var s={el:el,dir:dir,b:el.querySelector('.gb'),a:el.querySelector('.ga'),h:el.querySelector('.gh'),pos:50,state:'new',buf:false,ok:{a:false,b:false},meta:0};
+    s.a.muted=s.b.muted=true;
+    ['a','b'].forEach(function(k){
+      var v=s[k];
+      v.addEventListener('canplaythrough',function(){s.ok[k]=true;check(s)});
+      v.addEventListener('loadedmetadata',function(){s.meta++;if(s.meta===2)setTimeout(function(){if(s.state==='loading'&&s.a.readyState>=1&&s.b.readyState>=1)ready(s)},6000)});
+      v.addEventListener('error',function(){empty(s)});
+    });
+    s.a.addEventListener('ended',function(){halt(s)});
+    drag(s);
+    return s;
+  }
+  function setPos(s,p){s.pos=p;s.el.style.setProperty('--p',p+'%');s.h.setAttribute('aria-valuenow',Math.round(p))}
+  function drag(s){
+    var h=s.h,on=false,x0=0;
+    function mv(e){var r=s.el.getBoundingClientRect();setPos(s,clamp((e.clientX-r.left)/r.width*100,8,92))}
+    h.addEventListener('pointerdown',function(e){on=true;x0=e.clientX;try{h.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault()});
+    h.addEventListener('pointermove',function(e){if(!on)return;mv(e);if(Math.abs(e.clientX-x0)>2)begin(s)});
+    function up(){on=false}
+    h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up);
+    h.addEventListener('keydown',function(e){
+      var d=e.key==='ArrowLeft'?-3:e.key==='ArrowRight'?3:0;if(!d)return;
+      setPos(s,clamp(s.pos+d,0,100));begin(s);e.preventDefault();
+    });
+  }
+  function ld(s,on){var l=s.el.querySelector(':scope>.ld');if(on&&!l)s.el.appendChild(window.mkLd());else if(!on&&l)l.remove()}
+  function load(s){
+    if(s.state!=='new')return;
+    s.state='loading';ld(s,true);
+    s.a.preload=s.b.preload='auto';
+    s.b.src=s.dir+'/przed.mp4#t=0.001';s.a.src=s.dir+'/po.mp4#t=0.001';
+  }
+  function check(s){if(s.state==='loading'&&s.ok.a&&s.ok.b)ready(s)}
+  function ready(s){
+    if(s.state!=='loading')return;
+    s.state='idle';ld(s,false);s.el.classList.add('ready');
+    var nx=S[(S.indexOf(s)+1)%S.length];if(nx&&nx!==s&&nx.state==='new'&&S.indexOf(s)===cur)load(nx);
+  }
+  function empty(s){if(s.state==='empty')return;s.state='empty';stopMedia(s);ld(s,false);s.el.classList.add('empty')}
+  function stopMedia(s){try{s.a.pause();s.b.pause()}catch(x){}}
+  function runBoth(s){
+    var pa=s.a.play(),pb=s.b.play();
+    [pa,pb].forEach(function(p){if(p&&p.catch)p.catch(function(e){if(e&&e.name==='NotAllowedError')halt(s)})});
+  }
+  function begin(s){ /* pierwszy ruch suwaka: oba filmy od poczatku, razem */
+    if(s.state!=='idle')return;
+    s.state='playing';s.buf=false;
+    try{s.a.currentTime=0;s.b.currentTime=0}catch(x){}
+    runBoth(s);tick(s);
+  }
+  function halt(s){ /* wroc do pierwszej klatki i suwaka na srodku */
+    stopMedia(s);ld(s,false);
+    if(s.state==='playing')s.state='idle';
+    s.buf=false;
+    try{s.a.currentTime=0;s.b.currentTime=0}catch(x){}
+    setPos(s,50);
+  }
+  function tick(s){
+    if(s.state!=='playing')return;
+    var a=s.a,b=s.b;
+    if(a.readyState<3||b.readyState<3){
+      /* ktorys film czeka na dane: zatrzymaj oba, wznow razem dopiero gdy oba sa gotowe */
+      if(!s.buf){s.buf=true;stopMedia(s);ld(s,true)}
+    }else if(s.buf){
+      s.buf=false;ld(s,false);
+      try{b.currentTime=a.currentTime}catch(x){}
+      runBoth(s);
+    }else if(Math.abs(b.currentTime-a.currentTime)>.05){
+      try{b.currentTime=a.currentTime}catch(x){}
+    }
+    requestAnimationFrame(function(){tick(s)});
+  }
+  function pauseAll(){S.forEach(function(s){if(s.state==='playing')halt(s)})}
+  function go(i){
+    var n=S.length;i=(i+n)%n;if(i===cur)return;
+    pauseAll();setPos(S[cur],50);
+    S[cur].el.classList.remove('cur');cur=i;S[cur].el.classList.add('cur');
+    track.style.transform='translateX('+(-100*cur)+'%)';
+    if(root.offsetParent!==null){load(S[cur]);if(S[cur].state==='idle'){var nx=S[(cur+1)%n];if(nx.state==='new')load(nx)}}
+  }
+  DIRS.forEach(function(d,i){S.push(build(d,i))});
+  S[0].el.classList.add('cur');
+  prev.addEventListener('click',function(){go(cur-1)});
+  next.addEventListener('click',function(){go(cur+1)});
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&root.offsetParent!==null)load(S[cur])})},{rootMargin:'700px 0px'}).observe(root);
+  }else{addEventListener('hashchange',function(){if(root.offsetParent!==null)load(S[cur])})}
+  addEventListener('hashchange',function(){if(root.offsetParent===null)pauseAll()});
+  document.addEventListener('visibilitychange',function(){if(document.hidden)pauseAll()});
 })();
 </script>
 </body>
