@@ -148,11 +148,13 @@ main:has(.panel:hover) .panel.has-img:not(:hover)::before{background:rgba(0,0,0,
 /* color grading: porownanie przed / po */
 .grade{position:relative;margin:0 auto;width:71.4%;aspect-ratio:16/9;background:#0b0b0b;overflow:hidden;color:#fff}
 @media (max-width:700px){.grade{width:82%}}
-.gtrack{display:flex;height:100%;transition:transform .45s ease}
-.gslide{--p:50%;position:relative;flex:0 0 100%;height:100%;overflow:hidden;background:#0b0b0b;visibility:hidden;transition:visibility 0s .45s}
-.gslide.cur{visibility:visible;transition-delay:0s}
+.gtrack{position:relative;height:100%}
+.gslide{--p:50%;position:absolute;inset:0;overflow:hidden;background:#0b0b0b;visibility:hidden;transform:translateX(0);transition:transform .45s ease,visibility 0s .45s}
+.gslide.cur{visibility:visible;transition:transform .45s ease,visibility 0s}
+.gslide.nt{transition:none}
 .gslide>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#000}
-.gslide>video.ga{clip-path:inset(0 0 0 var(--p))}
+.gslide>video.ga{clip-path:inset(0 0 0 var(--p));will-change:clip-path}
+.gslide.warm>video{opacity:0}
 .gl{position:absolute;top:clamp(8px,1.6vw,18px);z-index:2;font-size:clamp(9px,1vw,13px);font-weight:700;letter-spacing:.22em;text-shadow:0 1px 6px rgba(0,0,0,.8);pointer-events:none;transition:opacity .3s ease}
 .gl-l{left:clamp(10px,2vw,22px)}.gl-r{right:clamp(10px,2vw,22px)}
 .gh{position:absolute;top:0;bottom:0;left:var(--p);width:44px;margin-left:-22px;z-index:3;cursor:ew-resize;touch-action:none;outline:none;transition:opacity .3s ease}
@@ -167,7 +169,7 @@ main:has(.panel:hover) .panel.has-img:not(:hover)::before{background:rgba(0,0,0,
 .gslide.empty>.gm{display:block!important;font-weight:700;font-size:clamp(12px,1.6vw,26px)}
 .gm{display:none}
 .grade .arrow{z-index:5}
-@media (prefers-reduced-motion:reduce){.gtrack{transition:none}}
+@media (prefers-reduced-motion:reduce){.gslide,.gslide.cur{transition:none}}
 .st{background:#000}
 .st .carousel.landscape{--w:58%;--gap:4%}
 .st .carousel.landscape .slide{aspect-ratio:5/4}
@@ -759,11 +761,12 @@ route();
   }
   function setPos(s,p){s.pos=p;s.el.style.setProperty('--p',p+'%');s.h.setAttribute('aria-valuenow',Math.round(p))}
   function drag(s){
-    var h=s.h,on=false,x0=0;
-    function mv(e){var r=s.el.getBoundingClientRect();setPos(s,clamp((e.clientX-r.left)/r.width*100,8,92))}
+    var h=s.h,on=false,x0=0,qx=0,raf=0;
+    function apply(){raf=0;var r=s.el.getBoundingClientRect();setPos(s,clamp((qx-r.left)/r.width*100,8,92))}
+    function mv(e){qx=e.clientX;if(!raf)raf=requestAnimationFrame(apply)} /* pozycja co najwyzej raz na klatke */
     h.addEventListener('pointerdown',function(e){on=true;x0=e.clientX;try{h.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault()});
     h.addEventListener('pointermove',function(e){if(!on)return;mv(e);if(Math.abs(e.clientX-x0)>2)begin(s)});
-    function up(){on=false}
+    function up(){on=false;if(raf){cancelAnimationFrame(raf);apply()}}
     h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up);
     h.addEventListener('keydown',function(e){
       var d=e.key==='ArrowLeft'?-3:e.key==='ArrowRight'?3:0;if(!d)return;
@@ -778,12 +781,29 @@ route();
     s.b.src=s.dir+'/przed.mp4#t=0.001';s.a.src=s.dir+'/po.mp4#t=0.001';
   }
   function check(s){if(s.state==='loading'&&s.ok.a&&s.ok.b)ready(s)}
+  /* rozgrzewka: oba filmy chwile graja ukryte pod animacja ladowania, zeby dekodery byly gotowe przed pierwszym ruchem suwaka */
+  function warm(s,done){
+    var fin=false;function end(){if(fin)return;fin=true;done()}
+    s.el.classList.add('warm');
+    var ps=[s.a.play(),s.b.play()];
+    Promise.all(ps.map(function(p){return p&&p.then?p:Promise.resolve()})).then(function(){
+      setTimeout(function(){
+        stopMedia(s);try{s.a.currentTime=0;s.b.currentTime=0}catch(x){}
+        setTimeout(function(){s.el.classList.remove('warm');end()},180);
+      },250);
+    },function(){stopMedia(s);s.el.classList.remove('warm');end()});
+    setTimeout(function(){if(!fin){stopMedia(s);s.el.classList.remove('warm');end()}},3000);
+  }
   function ready(s){
     if(s.state!=='loading')return;
-    s.state='idle';ld(s,false);s.el.classList.add('ready');
-    var nx=S[(S.indexOf(s)+1)%S.length];if(nx&&nx!==s&&nx.state==='new'&&S.indexOf(s)===cur)load(nx);
+    s.state='warming';
+    warm(s,function(){
+      if(s.state!=='warming')return;
+      s.state='idle';ld(s,false);s.el.classList.add('ready');
+      var nx=S[(S.indexOf(s)+1)%S.length];if(nx&&nx!==s&&nx.state==='new'&&S.indexOf(s)===cur)load(nx);
+    });
   }
-  function empty(s){if(s.state==='empty')return;s.state='empty';stopMedia(s);ld(s,false);s.el.classList.add('empty')}
+  function empty(s){if(s.state==='empty')return;s.el.classList.remove('warm');s.state='empty';stopMedia(s);ld(s,false);s.el.classList.add('empty')}
   function stopMedia(s){try{s.a.pause();s.b.pause()}catch(x){}}
   function runBoth(s){
     var pa=s.a.play(),pb=s.b.play();
@@ -798,7 +818,7 @@ route();
   function halt(s){ /* wroc do pierwszej klatki i suwaka na srodku */
     stopMedia(s);ld(s,false);
     if(s.state==='playing')s.state='idle';
-    s.buf=false;
+    s.buf=false;s.b.playbackRate=1;
     try{s.a.currentTime=0;s.b.currentTime=0}catch(x){}
     setPos(s,50);
   }
@@ -812,8 +832,12 @@ route();
       s.buf=false;ld(s,false);
       try{b.currentTime=a.currentTime}catch(x){}
       runBoth(s);
-    }else if(Math.abs(b.currentTime-a.currentTime)>.05){
-      try{b.currentTime=a.currentTime}catch(x){}
+    }else{
+      /* synchronizacja bez przeskokow: male rozjazdy koryguje lekka zmiana tempa drugiego filmu, seek tylko przy duzym */
+      var d=a.currentTime-b.currentTime;
+      if(Math.abs(d)>.4){try{b.currentTime=a.currentTime}catch(x){}b.playbackRate=1}
+      else if(Math.abs(d)>.03)b.playbackRate=1+clamp(d*.8,-.06,.06);
+      else if(b.playbackRate!==1)b.playbackRate=1;
     }
     requestAnimationFrame(function(){tick(s)});
   }
@@ -822,11 +846,22 @@ route();
     var n=S.length;i=(i+n)%n;if(i===cur)return;
     pauseAll();setPos(S[cur],50);
     S[cur].el.classList.remove('cur');cur=i;S[cur].el.classList.add('cur');
-    track.style.transform='translateX('+(-100*cur)+'%)';
+    layout();
     if(root.offsetParent!==null){load(S[cur]);if(S[cur].state==='idle'){var nx=S[(cur+1)%n];if(nx.state==='new')load(nx)}}
   }
+  /* nieskonczona karuzela: poprzedni / biezacy / nastepny; slajd, ktory przeskakuje z jednego boku na drugi, robi to poza kadrem, bez animacji */
+  function layout(init){
+    var n=S.length;
+    S.forEach(function(s,i){
+      var off=((i-cur+n+1)%n+n)%n-1;
+      var jump=!init&&s.off!==undefined&&Math.abs(off-s.off)>1;
+      if(jump)s.el.classList.add('nt');
+      s.el.style.transform='translateX('+(off*100)+'%)';s.off=off;
+      if(jump){void s.el.offsetWidth;s.el.classList.remove('nt')}
+    });
+  }
   DIRS.forEach(function(d,i){S.push(build(d,i))});
-  S[0].el.classList.add('cur');
+  S[0].el.classList.add('cur');layout(true);
   prev.addEventListener('click',function(){go(cur-1)});
   next.addEventListener('click',function(){go(cur+1)});
   if('IntersectionObserver' in window){
